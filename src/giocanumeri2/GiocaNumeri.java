@@ -1,35 +1,72 @@
 package giocanumeri2;
 
-/**
- * Classe principale che avvia il gioco con due giocatori in parallelo.
- */
+import java.util.Scanner;
+
+/** Legge le scelte e avvia i due giocatori. */
 public class GiocaNumeri {
-    /**
-     * Punto di ingresso del programma.
-     *
-     * @param args argomenti da riga di comando (non utilizzati)
-     */
-    public static void main(String[] args)  {
+    /** Esegue una partita e attende la fine di entrambi i giocatori. */
+    public static void main(String[] args) {
         System.out.println("Benvenuto");
+        try (Scanner input = new Scanner(System.in)) {
+            Thread g1 = leggiGiocatore(input, "gigi");
+            if (g1 == null) {
+                return;
+            }
+            Thread g2 = leggiGiocatore(input, "guizo");
+            if (g2 == null) {
+                return;
+            }
 
-        Giocatore g1 = new Giocatore("gigi", 0);
-        Giocatore g2 = new Giocatore("guizo", 0);
-        g1.start();
-        try {
-            Thread.sleep(5000);
-        } catch (InterruptedException e) {
-            System.err.println("Pausa interrotta: " + e.getMessage());
+            try {
+                long inizio = System.nanoTime();
+                Giocatore.mostraThread(Thread.currentThread());
+                g1.start();
+                Thread.sleep(5000);
+                g2.start();
+                g1.join();
+                g2.join();
+                System.out.println("Tempo di gioco: " + (System.nanoTime() - inizio) / 1_000_000 + " ms");
+                System.out.println("Fine gioco!");
+            } catch (InterruptedException e) {
+                g1.interrupt();
+                g2.interrupt();
+                Thread.currentThread().interrupt();
+                System.err.println("Attesa della partita interrotta.");
+            }
         }
-        g2.start();
+    }
 
-        try {
-            g1.join();
-            g2.join();
-        } catch (InterruptedException e) {
-            System.err.println("transizione forzata");
+    /** Legge da un solo scanner prima di avviare i thread. */
+    private static Thread leggiGiocatore(Scanner input, String nome) {
+        int numero;
+        while (true) {
+            System.out.print(nome + ", inserisci un numero positivo: ");
+            if (!input.hasNextLine()) {
+                System.err.println("Input terminato: partita annullata.");
+                return null;
+            }
+            try {
+                numero = Integer.parseInt(input.nextLine().trim());
+                if (numero > 0) {
+                    break;
+                }
+            } catch (NumberFormatException e) {
+                // Anche un numero fuori dall'intervallo di int viene rifiutato.
+            }
+            System.err.println("Inserisci un numero intero maggiore di zero.");
         }
 
-        System.out.println("Fine gioco!");
+        while (true) {
+            System.out.print(nome + ", inserisci una parola: ");
+            if (!input.hasNextLine()) {
+                System.err.println("Input terminato: partita annullata.");
+                return null;
+            }
+            String parola = input.nextLine().trim();
+            if (!parola.isEmpty() && parola.codePoints().allMatch(Character::isLetter)) {
+                return new Thread(new Giocatore(nome, numero, parola), nome);
+            }
+            System.err.println("Inserisci una sola parola, composta da lettere.");
+        }
     }
 }
- 

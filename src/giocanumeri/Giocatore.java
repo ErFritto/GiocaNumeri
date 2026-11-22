@@ -1,75 +1,55 @@
 package giocanumeri;
 
-/**
- * Rappresenta un giocatore del gioco che esegue le proprie azioni in un thread separato.
- */
-public class   Giocatore extends Thread {
+import java.util.Locale;
 
-    /** Nome del giocatore. */
-    String nome;
-    /** Punteggio attuale del giocatore. */
-    int punteggio;
-    /** Parola scelta dal giocatore durante il gioco. */
-    String parola;
+/** Esegue il conteggio e assegna un punto per ogni numero stampato. */
+public class Giocatore extends Thread {
+    private final String nome;
+    private final int numero;
+    private final String parola;
+    private int punteggio;
 
-    /**
-     * Crea un nuovo giocatore.
-     *
-     * @param nome nome del giocatore
-     * @param punteggio punteggio iniziale del giocatore
-     */
-    public Giocatore(String nome, int punteggio) {
+    public Giocatore(String nome, int numero, String parola) {
+        super(nome);
         this.nome = nome;
-        this.punteggio = 0;
-
+        this.numero = numero;
+        this.parola = parola;
     }
 
-    /**
-     * Esegue il thread del giocatore: gioca e poi comunica il risultato.
-     */
-    @Override                                                    
+    /** Esegue la giocata e misura la durata del thread. */
+    @Override
     public void run() {
-        gioca();
-        comunica();
-    }
-
-    /**
-     * Esegue la giocata: stampa i numeri da 0 a 18, cedendo a ogni
-     * iterazione il turno con {@code yield}, imposta la parola scelta
-     * e aggiorna il punteggio a 100.
-     */
-    public void gioca() {
-        int numero = 19;
-        parola = "Buongiorno";
-
-        for (int i = 0; i < numero; i++) {
-            System.out.println("Giocatore " + nome + ": " + i);
-            Thread.yield();
-            try {
-                sleep(2000);
-            } catch (InterruptedException e) {
-                System.err.println("Errore nella transizione running-sleaping");
-                Thread.currentThread().interrupt();
-                return;
-            }
+        long inizio = System.nanoTime();
+        mostraThread(Thread.currentThread());
+        try {
+            gioca();
+            comunica();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            System.err.println(nome + ": conteggio interrotto.");
+        } finally {
+            System.out.println(nome + " ha impiegato "
+                    + (System.nanoTime() - inizio) / 1_000_000 + " ms");
         }
-        setPunteggio(100);
-    }
-    
-
-    /**
-     * Stampa a video il punteggio finale e la parola scelta dal giocatore.
-     */
-    public void comunica() {
-        System.out.println("Giocatore " + nome + ": " + punteggio + " ha scelto la parola: " + parola);
     }
 
-
-    public void setPunteggio(int punteggio) {
-        this.punteggio = punteggio;
+    private void gioca() throws InterruptedException {
+        for (int i = 0; i < numero; i++) {
+            System.out.println(nome + ": " + (i + 1));
+            punteggio++;
+            Thread.yield();
+            Thread.sleep(2000);
+        }
     }
 
-    public int getPunteggio() {
-        return punteggio;
+    private void comunica() {
+        System.out.println(nome + " | Numero: " + numero + " | Punteggio: " + punteggio
+                + " | Parola: " + parola.toUpperCase(Locale.ROOT));
+    }
+
+    /** Mostra lo stato del thread nel momento in cui viene letto. */
+    static void mostraThread(Thread thread) {
+        System.out.println("Thread " + thread.getId() + " | Nome: " + thread.getName()
+                + " | Priorità: " + thread.getPriority() + " | Stato: " + thread.getState());
     }
 }
