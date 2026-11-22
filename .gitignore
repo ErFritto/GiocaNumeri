@@ -28,3 +28,6 @@ bin/
 
 ### Mac OS ###
 .DS_Store
+
+# Risultati delle partite
+/[0-9]* - gioco del [0-9]*.txt

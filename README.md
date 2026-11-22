@@ -78,3 +78,39 @@ stateDiagram-v2
     RUNNABLE --> TERMINATED : fine di run()
     TERMINATED --> [*]
 ```
+
+## GiocaNumeri sicuro
+
+Il branch `sicuro` estende la versione `giocanumeri2`. Al termine del
+conteggio, `Cifratura` genera una chiave AES da 128 bit per la giocata e cifra
+la parola in maiuscolo usando AES-GCM. Il risultato contiene il vettore di
+inizializzazione e il testo cifrato con il tag, entrambi in Base64 e separati
+da `:`. La chiave vive solo in memoria. I dati salvati servono all'esercizio
+di cifratura e la partita termina senza conservare una chiave di recupero.
+
+`GestoreFile` aggiunge numero, punteggio e parola cifrata a
+`<id giocatore> - gioco del <ggmmyyyy>.txt` nella directory di avvio. L'id
+è quello del thread. Durante il conteggio si vedono i passi intermedi. Il
+numero scelto compare nel riepilogo dopo il salvataggio. Se la cifratura o il salvataggio fallisce, il giocatore segnala
+`GeneralSecurityException` o `IOException` su `System.err` e il riepilogo
+della sua giocata viene omesso.
+
+```mermaid
+classDiagram
+    GiocaNumeri ..> Giocatore : crea
+    Giocatore ..|> Runnable
+    Giocatore ..> Cifratura : cifra
+    Giocatore ..> GestoreFile : salva
+```
+
+```mermaid
+flowchart LR
+    G[Giocatore] --> A([Inserisce numero e parola])
+    G --> B([Legge il riepilogo])
+    subgraph Applicazione
+        A --> C([Esegue il conteggio])
+        C --> D([Cifra la parola])
+        D --> E([Salva la giocata])
+        E --> B
+    end
+```
