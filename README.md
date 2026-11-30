@@ -13,10 +13,10 @@ possono intercalarsi.
 
 ## Versioni Java
 
-| Package | Come viene eseguito il giocatore |
-| --- | --- |
-| `giocanumeri` | `Giocatore` estende `Thread`. Il main chiama `start()` direttamente sull'oggetto. |
-| `giocanumeri2` | `Giocatore` implementa `Runnable`. Il main crea un `Thread` e gli passa il giocatore. |
+| Package              | Come viene eseguito il giocatore |
+|----------------------| --- |
+| `giocanumeri`        | `Giocatore` estende `Thread`. Il main chiama `start()` direttamente sull'oggetto. |
+| `giocanumeri_sicuro` | `Giocatore` implementa `Runnable`. Il main crea un `Thread` e gli passa il giocatore. |
 
 In entrambi i package, `GiocaNumeri` legge le scelte con un solo scanner e
 crea due `Giocatore`. Ogni giocatore mantiene il proprio punteggio in un campo
@@ -38,50 +38,10 @@ durante la lettura del numero. Se `sleep()` o `join()` generano
 `InterruptedException`, il thread ripristina il proprio stato di interruzione
 e il programma segnala l'evento su `System.err`.
 
-## Avvio
-
-Da IntelliJ IDEA si può eseguire il main di uno dei due package. Dal terminale,
-nella cartella principale del progetto:
-
-```bash
-javac -encoding UTF-8 -d out src/giocanumeri/*.java src/giocanumeri2/*.java
-java -cp out giocanumeri.GiocaNumeri
-java -cp out giocanumeri2.GiocaNumeri
-```
-
-Il repository del progetto è su [GitHub](https://github.com/ErFritto/GiocaNumeri).
-
-## Diagrammi
-
-```mermaid
-classDiagram
-    class AvvioThread["giocanumeri.GiocaNumeri"]
-    class GiocatoreThread["giocanumeri.Giocatore"]
-    class AvvioRunnable["giocanumeri2.GiocaNumeri"]
-    class GiocatoreRunnable["giocanumeri2.Giocatore"]
-    AvvioThread ..> GiocatoreThread : crea
-    GiocatoreThread --|> Thread
-    AvvioRunnable ..> GiocatoreRunnable : crea
-    AvvioRunnable ..> Thread : avvia
-    GiocatoreRunnable ..|> Runnable
-```
-
-```mermaid
-stateDiagram-v2
-    [*] --> NEW
-    NEW --> RUNNABLE : start()
-    RUNNABLE --> RUNNABLE : yield()
-    RUNNABLE --> TIMED_WAITING : sleep()
-    TIMED_WAITING --> RUNNABLE : fine pausa o interruzione
-    RUNNABLE --> WAITING : join() su thread attivo
-    WAITING --> RUNNABLE : fine del thread atteso o interruzione
-    RUNNABLE --> TERMINATED : fine di run()
-    TERMINATED --> [*]
-```
 
 ## GiocaNumeri sicuro
 
-Il branch `sicuro` estende la versione `giocanumeri2`. Al termine del
+Il branch `sicuro` estende la versione `giocanumeri_sicuro`. Al termine del
 conteggio, `Cifratura` genera una chiave AES da 128 bit per la giocata e cifra
 la parola in maiuscolo usando AES-GCM. Il risultato contiene il vettore di
 inizializzazione e il testo cifrato con il tag, entrambi in Base64 e separati
@@ -95,22 +55,4 @@ numero scelto compare nel riepilogo dopo il salvataggio. Se la cifratura o il sa
 `GeneralSecurityException` o `IOException` su `System.err` e il riepilogo
 della sua giocata viene omesso.
 
-```mermaid
-classDiagram
-    GiocaNumeri ..> Giocatore : crea
-    Giocatore ..|> Runnable
-    Giocatore ..> Cifratura : cifra
-    Giocatore ..> GestoreFile : salva
-```
 
-```mermaid
-flowchart LR
-    G[Giocatore] --> A([Inserisce numero e parola])
-    G --> B([Legge il riepilogo])
-    subgraph Applicazione
-        A --> C([Esegue il conteggio])
-        C --> D([Cifra la parola])
-        D --> E([Salva la giocata])
-        E --> B
-    end
-```

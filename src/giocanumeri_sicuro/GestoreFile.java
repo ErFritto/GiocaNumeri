@@ -1,4 +1,4 @@
-package giocanumeri2;
+package giocanumeri_sicuro;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
