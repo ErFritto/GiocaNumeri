@@ -1,9 +1,5 @@
 # GiocaNumeri
 
-Un piccolo progetto Java per vedere come lavorano due thread contemporaneamente.
-I giocatori si chiamano **gigi** e **guizo**: ognuno stampa i numeri da 0 a 18,
-poi comunica il proprio punteggio e la parola scelta.
-
 ## Come funziona
 
 Il programma avvia prima gigi e, dopo 5 secondi, guizo. Tra un numero e il
@@ -39,14 +35,5 @@ Per misurare le durate viene usato `System.nanoTime()`: non è un metodo di
 `Thread`. Se una pausa o un'attesa viene interrotta, il programma gestisce
 l'eccezione `InterruptedException`.
 
-## Come avviarlo
-
-Apri il progetto in IntelliJ IDEA ed esegui `GiocaNumeri.java` nella cartella
-`src`. Puoi anche usare il terminale dalla cartella principale del progetto:
-
-```bash
-javac -encoding utf-8 -d out src/Giocatore.java src/GiocaNumeri.java
-java -cp out GiocaNumeri
-```
 
 Il progetto è disponibile anche su [GitHub](https://github.com/ErFritto/GiocaNumeri).
